@@ -1,0 +1,33 @@
+{
+  "name": "pi-foldtool",
+  "version": "0.1.0",
+  "description": "Pi extension that folds intermediate tool calls and thinking blocks during streaming and after completion, keeping only final conclusions visible.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "fold",
+    "minimal",
+    "tools"
+  ],
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./extensions/index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "files": [
+    "extensions",
+    "src",
+    "README.md"
+  ]
+}
