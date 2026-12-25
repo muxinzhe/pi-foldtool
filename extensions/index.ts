@@ -18,7 +18,6 @@ export default function piFoldtool(pi: ExtensionAPI) {
 	const config: FoldConfig = { ...DEFAULT_CONFIG };
 	const tracker = new RunTracker();
 	const invalidators = new Map<string, () => void>();
-	let lastNonOffMode: Exclude<FoldMode, "off"> = "hidden";
 
 	const registerInvalidator = (toolCallId: string, invalidate: () => void) => {
 		if (!toolCallId) return;
@@ -62,9 +61,6 @@ export default function piFoldtool(pi: ExtensionAPI) {
 
 	const setMode = (mode: FoldMode, ctx: ExtensionContext) => {
 		config.mode = mode;
-		if (mode !== "off") {
-			lastNonOffMode = mode;
-		}
 		applyUIState(ctx);
 		if (ctx.hasUI && mode !== "hidden") {
 			ctx.ui.setWorkingMessage();
@@ -97,9 +93,6 @@ export default function piFoldtool(pi: ExtensionAPI) {
 		const flagValue = pi.getFlag("fold");
 		if (typeof flagValue === "string" && isFoldMode(flagValue)) {
 			config.mode = flagValue;
-			if (flagValue !== "off") {
-				lastNonOffMode = flagValue;
-			}
 		}
 
 		applyUIState(ctx);
@@ -186,18 +179,6 @@ export default function piFoldtool(pi: ExtensionAPI) {
 			config.showSummary = !config.showSummary;
 			if (ctx.hasUI) {
 				ctx.ui.notify(`Folded summary card: ${config.showSummary ? "on" : "off"}`, "info");
-			}
-		},
-	});
-
-	// Keyboard shortcut: quick toggle hidden <-> off
-	pi.registerShortcut("ctrl+shift+f", {
-		description: "Toggle pi-foldtool folding on/off",
-		handler: async (ctx) => {
-			if (config.mode === "off") {
-				setMode(lastNonOffMode, ctx);
-			} else {
-				setMode("off", ctx);
 			}
 		},
 	});

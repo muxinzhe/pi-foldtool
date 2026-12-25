@@ -44,7 +44,6 @@ pi --fold off       # 关闭：恢复 Pi 原生渲染
 | `/fold-thinking` | 开关隐藏思考块标签置空（需配合 Pi 原生 `Ctrl+T` 隐藏思考块） |
 | `/fold-errors` | 开关折叠模式下是否内联显示失败工具的 1 行错误（默认关闭） |
 | `/fold-summary` | 开关完成后是否追加 1 行折叠摘要卡片 |
-| `Ctrl+Shift+F` | 快速开关折叠模式（`hidden` ↔ `off`） |
 | `Ctrl+O` | Pi 原生快捷键：一键展开 / 收起所有工具详情和摘要明细 |
 
 ## 开发与测试
