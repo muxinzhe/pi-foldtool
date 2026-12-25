@@ -39,7 +39,7 @@ export const SUMMARY_ENTRY_TYPE = "pi-foldtool-summary";
 export const DEFAULT_CONFIG: FoldConfig = {
 	mode: "hidden",
 	foldThinking: true,
-	showErrors: true,
+	showErrors: false,
 	showSummary: true,
 };
 

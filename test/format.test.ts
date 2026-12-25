@@ -33,6 +33,38 @@ describe("format utilities", () => {
 		assert.equal(preview, "Error: ENOENT no such file");
 	});
 
+	it("extracts meaningful bash error previews instead of first-line stdout", () => {
+		const npmTestFailure = extractErrorPreview({
+			content: [
+				{
+					type: "text",
+					text: "> poe2ai@0.1.0 test\n> vitest run\nFAIL src/foo.test.ts\nAssertionError: expected 1 to be 2\nCommand exited with code 1",
+				},
+			],
+		});
+		assert.equal(npmTestFailure, "AssertionError: expected 1 to be 2");
+
+		const rgNonZero = extractErrorPreview({
+			content: [
+				{
+					type: "text",
+					text: "thirdparty/Gems_tag.csv:6:Projectile,投射物\nCommand exited with code 1",
+				},
+			],
+		});
+		assert.equal(rgNonZero, "Command exited with code 1");
+
+		const notFound = extractErrorPreview({
+			content: [
+				{
+					type: "text",
+					text: "zsh: command not found: foo\nCommand exited with code 127",
+				},
+			],
+		});
+		assert.equal(notFound, "zsh: command not found: foo");
+	});
+
 	it("formats tool counts sorted by count desc then name asc", () => {
 		assert.equal(formatToolCounts({ edit: 3, read: 5, bash: 3 }), "read ×5, bash ×3, edit ×3");
 	});

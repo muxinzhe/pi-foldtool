@@ -66,6 +66,9 @@ export default function piFoldtool(pi: ExtensionAPI) {
 			lastNonOffMode = mode;
 		}
 		applyUIState(ctx);
+		if (ctx.hasUI && mode !== "hidden") {
+			ctx.ui.setWorkingMessage();
+		}
 		rerenderAllTools();
 		if (ctx.hasUI) {
 			const hint = mode === "off" ? "Native tool rendering" : "Press Ctrl+O to expand details anytime";
@@ -85,17 +88,6 @@ export default function piFoldtool(pi: ExtensionAPI) {
 
 	// Render durable folded summary cards after agent runs
 	pi.registerEntryRenderer<FoldSummaryData>(SUMMARY_ENTRY_TYPE, createFoldSummaryEntryRenderer(() => config));
-
-	// Fold thinking blocks during streaming and after completion
-	pi.registerMarkdownTransformer(
-		(markdown) => {
-			if (config.mode !== "off" && config.foldThinking) {
-				return "";
-			}
-			return markdown;
-		},
-		{ messageTypes: ["assistant-thinking"] },
-	);
 
 	// Lifecycle hooks
 	pi.on("session_start", async (_event, ctx) => {

@@ -3,6 +3,9 @@ import type { FoldSummaryData } from "./types.ts";
 
 const MAX_TARGET_LEN = 64;
 const MAX_ERROR_LEN = 96;
+const EXIT_CODE_LINE_PATTERN = /^Command exited with code \d+/i;
+const ERROR_LINE_PATTERN =
+	/\b(error|failed|fail|exception|fatal|panic|cannot|enoent|eacces|not found|syntaxerror|typeerror|referenceerror|assertionerror)\b/i;
 
 export function shortenPath(rawPath: string): string {
 	const cleaned = rawPath.startsWith("@") ? rawPath.slice(1) : rawPath;
@@ -95,8 +98,28 @@ export function extractErrorPreview(result: unknown): string {
 	if (!Array.isArray(r.content)) return "";
 	for (const block of r.content) {
 		if (block?.type === "text" && typeof block.text === "string" && block.text.trim()) {
-			const firstLine = block.text.trim().split("\n")[0] ?? "";
-			return truncateSingleLine(firstLine, MAX_ERROR_LEN);
+			const lines = block.text
+				.split("\n")
+				.map((line) => line.trim())
+				.filter(Boolean);
+			if (lines.length === 0) continue;
+			if (lines.length === 1) {
+				return truncateSingleLine(lines[0], MAX_ERROR_LEN);
+			}
+
+			const lastLine = lines[lines.length - 1];
+			if (EXIT_CODE_LINE_PATTERN.test(lastLine)) {
+				// Bash tool appends "Command exited with code N" after stdout/stderr.
+				// Prefer the last error-like line before it instead of line 1 of normal stdout.
+				for (let i = lines.length - 2; i >= 0; i--) {
+					if (ERROR_LINE_PATTERN.test(lines[i])) {
+						return truncateSingleLine(lines[i], MAX_ERROR_LEN);
+					}
+				}
+				return truncateSingleLine(lastLine, MAX_ERROR_LEN);
+			}
+
+			return truncateSingleLine(lines[0], MAX_ERROR_LEN);
 		}
 	}
 	return "";
